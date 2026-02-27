@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Project Management Flow Chart</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+      color: #1a202c;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 30px;
+    }
+
+    /* ── LEGEND ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ── TASK COLORS ── */
+    .wp   { background: #3b82f6; color: #fff; }   /* blue */
+    .acc  { background: #f97316; color: #fff; }   /* orange */
+    .pdf  { background: #eab308; color: #1a202c; }/* yellow */
+    .doc  { background: #22c55e; color: #fff; }   /* green */
+    .logo { background: #a855f7; color: #fff; }   /* purple */
+    .vpat { background: #ef4444; color: #fff; }   /* red */
+    .plan { background: #6b7280; color: #fff; }   /* gray */
+    .brk  { background: #d1d5db; color: #555; }   /* light gray */
+
+    /* ── WEEKLY SCHEDULE GRID ── */
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 30px 0 12px;
+      border-left: 4px solid #3b82f6;
+      padding-left: 10px;
+    }
+
+    .schedule-wrapper {
+      overflow-x: auto;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .schedule {
+      min-width: 750px;
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    .schedule th {
+      background: #1e3a5f;
+      color: #fff;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .schedule .time-col {
+      background: #f8fafc;
+      color: #374151;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-right: 2px solid #e2e8f0;
+      white-space: nowrap;
+      min-width: 90px;
+    }
+
+    .schedule td {
+      padding: 4px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    .block {
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: center;
+      height: 100%;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .block small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.7rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* ── WORKFLOW CARDS ── */
+    .workflows {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    .wf-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .wf-header {
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wf-header .badge {
+      background: rgba(255,255,255,0.25);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+    }
+
+    .wf-body {
+      padding: 14px 16px;
+    }
+
+    .step {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+
+    .step:last-child { margin-bottom: 0; }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .step-text {
+      font-size: 0.82rem;
+      color: #374151;
+      padding-top: 3px;
+      line-height: 1.45;
+    }
+
+    .step-text strong {
+      color: #1a202c;
+    }
+
+    .arrow {
+      text-align: center;
+      font-size: 1rem;
+      color: #9ca3af;
+      margin: -4px 0 4px 34px;
+    }
+
+    /* Decision diamond */
+    .decision {
+      background: #fffbeb;
+      border: 2px dashed #f59e0b;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      color: #92400e;
+      margin: 4px 0 4px 34px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .decision::before { content: '◆'; color: #f59e0b; font-size: 0.9rem; }
+
+    /* ── PRIORITIES BOX ── */
+    .priorities {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 20px 24px;
+      margin-top: 10px;
+    }
+
+    .priority-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .priority-item {
+      border-radius: 8px;
+      padding: 12px;
+      border-left: 5px solid;
+    }
+
+    .priority-item h4 { font-size: 0.88rem; margin-bottom: 4px; }
+    .priority-item p  { font-size: 0.78rem; color: #555; line-height: 1.4; }
+
+    .p1 { border-color: #ef4444; background: #fef2f2; }
+    .p2 { border-color: #f97316; background: #fff7ed; }
+    .p3 { border-color: #eab308; background: #fefce8; }
+    .p4 { border-color: #22c55e; background: #f0fdf4; }
+
+    /* ── WEEKLY HOURS SUMMARY ── */
+    .hours-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .hours-card {
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .hours-card .hrs { font-size: 1.6rem; font-weight: 800; }
+    .hours-card .lbl { font-size: 0.72rem; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+
+    /* ── TIPS ── */
+    .tips {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-top: 10px;
+    }
+
+    .tips ul {
+      padding-left: 18px;
+      margin-top: 8px;
+    }
+
+    .tips li {
+      font-size: 0.82rem;
+      color: #1e40af;
+      margin-bottom: 6px;
+      line-height: 1.45;
+    }
+
+    @media print {
+      body { background: #fff; padding: 10px; }
+      .schedule-wrapper { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Weekly Project Management Flow Chart</h1>
+<p class="subtitle">Monday – Friday &nbsp;|&nbsp; 8:00 AM – 4:30 PM &nbsp;(8 hrs/day · 40 hrs/week)</p>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot wp"></div> WordPress Site Building</div>
+  <div class="legend-item"><div class="legend-dot acc"></div> Web Accessibility Fixes</div>
+  <div class="legend-item"><div class="legend-dot pdf"></div> PDF → Word Conversion</div>
+  <div class="legend-item"><div class="legend-dot doc"></div> Document Accessibility</div>
+  <div class="legend-item"><div class="legend-dot logo"></div> School Logo Creation</div>
+  <div class="legend-item"><div class="legend-dot vpat"></div> VPAT Updates</div>
+  <div class="legend-item"><div class="legend-dot plan"></div> Planning / Review</div>
+  <div class="legend-item"><div class="legend-dot brk"></div> Break</div>
+</div>
+
+<!-- WEEKLY SCHEDULE -->
+<div class="section-title">Weekly Schedule Template</div>
+<div class="schedule-wrapper">
+  <table class="schedule">
+    <thead>
+      <tr>
+        <th style="min-width:90px">Time</th>
+        <th>Monday</th>
+        <th>Tuesday</th>
+        <th>Wednesday</th>
+        <th>Thursday</th>
+        <th>Friday</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr>
+        <td class="time-col">8:00 – 8:30</td>
+        <td><div class="block plan">Weekly Planning<small>Set goals, review backlog</small></div></td>
+        <td><div class="block wp">WordPress Build<small>Site duplication setup</small></div></td>
+        <td><div class="block logo">Logo Creation<small>School 3 concept work</small></div></td>
+        <td><div class="block wp">WordPress Build<small>Content pages</small></div></td>
+        <td><div class="block plan">Weekly Review<small>Progress check</small></div></td>
+      </tr>
+
+      <tr>
+        <td class="time-col">8:30 – 10:00</td>
+        <td><div class="block wp">WordPress Build<small>Site structure & templates</small></div></td>
+        <td><div class="block wp">WordPress Build<small>Duplicate & customize sites</small></div></td>
+        <td><div class="block logo">Logo Creation<small>Schools 1 & 2 finalize</small></div></td>
+        <td><div class="block wp">WordPress Build<small>Menus, widgets, pages</small></div></td>
+        <td><div class="block acc">Web Accessibility<small>Audit new WP pages</small></div></td>
+      </tr>
+
+      <tr>
+        <td class="time-col">10:00 – 10:15</td>
+        <td colspan="5"><div class="block brk" style="text-align:center">Morning Break</div></td>
+      </tr>
+
+      <tr>
+        <td class="time-col">10:15 – 12:00</td>
+        <td><div class="block wp">WordPress Build<small>Navigation & styling</small></div></td>
+        <td><div class="block acc">Web Accessibility<small>Fix issues flagged Mon</small></div></td>
+        <td><div class="block pdf">PDF → Word<small>Convert batch of docs</small></div></td>
+        <td><div class="block pdf">PDF → Word<small>Convert batch of docs</small></div></td>
+        <td><div class="block acc">Web Accessibility<small>Fix & re-test issues</small></div></td>
+      </tr>
+
+      <tr>
+        <td class="time-col">12:00 – 12:30</td>
+        <td colspan="5"><div class="block brk" style="text-align:center">Lunch Break</div></td>
+      </tr>
+
+      <tr>
+        <td class="time-col">12:30 – 2:00</td>
+        <td><div class="block logo">Logo Creation<small>School 4 sketches / drafts</small></div></td>
+        <td><div class="block pdf">PDF → Word<small>Convert batch of docs</small></div></td>
+        <td><div class="block doc">Doc Accessibility<small>Fix converted docs (batch)</small></div></td>
+        <td><div class="block doc">Doc Accessibility<small>Fix converted docs (batch)</small></div></td>
+        <td><div class="block vpat">VPAT Update<small>Log this week's fixes</small></div></td>
+      </tr>
+
+      <tr>
+        <td class="time-col">2:00 – 2:15</td>
+        <td colspan="5"><div class="block brk" style="text-align:center">Afternoon Break</div></td>
+      </tr>
+
+      <tr>
+        <td class="time-col">2:15 – 3:45</td>
+        <td><div class="block acc">Web Accessibility<small>Audit existing WP pages</small></div></td>
+        <td><div class="block doc">Doc Accessibility<small>Fix converted docs (batch)</small></div></td>
+        <td><div class="block wp">WordPress Build<small>Additional site pages</small></div></td>
+        <td><div class="block logo">Logo Creation<small>School 5 + revisions</small></div></td>
+        <td><div class="block pdf">PDF → Word<small>Process next doc batch</small></div></td>
+      </tr>
+
+      <tr>
+        <td class="time-col">3:45 – 4:30</td>
+        <td><div class="block vpat">VPAT Notes<small>Document fixes made</small></div></td>
+        <td><div class="block plan">Task Wrap-up<small>Update progress log</small></div></td>
+        <td><div class="block vpat">VPAT Update<small>Mid-week accessibility log</small></div></td>
+        <td><div class="block plan">Task Wrap-up<small>Log progress, set Fri goals</small></div></td>
+        <td><div class="block plan">Next Week Prep<small>Prioritize tasks, notes</small></div></td>
+      </tr>
+
+    </tbody>
+  </table>
+</div>
+
+<!-- WEEKLY HOURS SUMMARY -->
+<div class="section-title">Weekly Hour Distribution</div>
+<div class="hours-grid">
+  <div class="hours-card wp">
+    <div class="hrs">~14 hrs</div>
+    <div class="lbl">WordPress Site Building</div>
+  </div>
+  <div class="hours-card acc">
+    <div class="hrs">~7 hrs</div>
+    <div class="lbl">Web Accessibility Fixes</div>
+  </div>
+  <div class="hours-card pdf">
+    <div class="hrs">~6 hrs</div>
+    <div class="lbl">PDF → Word Conversion</div>
+  </div>
+  <div class="hours-card doc">
+    <div class="hrs">~6 hrs</div>
+    <div class="lbl">Document Accessibility</div>
+  </div>
+  <div class="hours-card logo">
+    <div class="hrs">~4 hrs</div>
+    <div class="lbl">School Logo Creation</div>
+  </div>
+  <div class="hours-card vpat">
+    <div class="hrs">~2 hrs</div>
+    <div class="lbl">VPAT Updates</div>
+  </div>
+  <div class="hours-card plan">
+    <div class="hrs">~1 hr</div>
+    <div class="lbl">Planning & Review</div>
+  </div>
+</div>
+
+<!-- WORKFLOW CARDS -->
+<div class="section-title">Task Workflows</div>
+<div class="workflows">
+
+  <!-- WordPress -->
+  <div class="wf-card">
+    <div class="wf-header wp">
+      WordPress Site Building
+      <span class="badge">Multisite</span>
+    </div>
+    <div class="wf-body">
+      <div class="step">
+        <div class="step-num wp">1</div>
+        <div class="step-text"><strong>Build Master Template Site</strong> — Set up the first site with correct structure, theme, menus, and page layouts before duplicating.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="decision">Is master template approved / working correctly?</div>
+      <div class="arrow">↓ Yes</div>
+      <div class="step">
+        <div class="step-num wp">2</div>
+        <div class="step-text"><strong>Duplicate Site</strong> — Use WP Multisite or a plugin (e.g., NS Cloner) to copy the master to each school network site.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num wp">3</div>
+        <div class="step-text"><strong>Customize Per Site</strong> — Swap logos, update colors, adjust content unique to each school.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num wp">4</div>
+        <div class="step-text"><strong>Populate Content Pages</strong> — Add/edit remaining pages using the template page layouts.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num wp">5</div>
+        <div class="step-text"><strong>Cross-check &amp; QA</strong> — Review navigation, broken links, mobile view, and hand off to accessibility audit.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web Accessibility -->
+  <div class="wf-card">
+    <div class="wf-header acc">
+      Web Accessibility Fixes
+      <span class="badge">WCAG 2.1</span>
+    </div>
+    <div class="wf-body">
+      <div class="step">
+        <div class="step-num acc">1</div>
+        <div class="step-text"><strong>Audit Pages</strong> — Run automated tools (WAVE, Axe, or Lighthouse). Log all issues by severity.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num acc">2</div>
+        <div class="step-text"><strong>Prioritize Issues</strong> — Critical blockers first (missing alt text, form labels, skip links, color contrast).</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num acc">3</div>
+        <div class="step-text"><strong>Fix Issues</strong> — Make corrections in WP editor or theme/plugin settings.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="decision">Are all critical issues resolved on this page?</div>
+      <div class="arrow">↓ Yes</div>
+      <div class="step">
+        <div class="step-num acc">4</div>
+        <div class="step-text"><strong>Re-test &amp; Confirm</strong> — Run audit again, confirm fixes pass. Mark page as cleared.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num acc">5</div>
+        <div class="step-text"><strong>Log in VPAT Tracker</strong> — Record which issues were fixed, criteria met, and date.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF → Word -->
+  <div class="wf-card">
+    <div class="wf-header pdf">
+      PDF → Word Conversion
+      <span class="badge">Ongoing</span>
+    </div>
+    <div class="wf-body">
+      <div class="step">
+        <div class="step-num" style="background:#a16207">1</div>
+        <div class="step-text"><strong>Batch &amp; Prioritize PDFs</strong> — Group documents by school/type. Start with most-requested or most-used docs.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num" style="background:#a16207">2</div>
+        <div class="step-text"><strong>Convert to Word</strong> — Use Adobe Acrobat (best fidelity) or free tools. Convert a batch of 5–10 at a time.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num" style="background:#a16207">3</div>
+        <div class="step-text"><strong>Review Output</strong> — Check formatting, tables, and layout are intact after conversion.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="decision">Is formatting acceptable? Fix manually if needed.</div>
+      <div class="arrow">↓ Yes</div>
+      <div class="step">
+        <div class="step-num" style="background:#a16207">4</div>
+        <div class="step-text"><strong>Save &amp; Name Properly</strong> — Use consistent file naming. Move to "Ready for Accessibility" folder.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num" style="background:#a16207">5</div>
+        <div class="step-text"><strong>Hand off to Doc Accessibility queue</strong> — Flag for next Document Accessibility block.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Accessibility -->
+  <div class="wf-card">
+    <div class="wf-header doc">
+      Document Accessibility Fixes
+      <span class="badge">Word / PDF</span>
+    </div>
+    <div class="wf-body">
+      <div class="step">
+        <div class="step-num doc">1</div>
+        <div class="step-text"><strong>Open Converted Word Doc</strong> — Pull next file from "Ready for Accessibility" queue.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num doc">2</div>
+        <div class="step-text"><strong>Run Accessibility Checker</strong> — Use Word's built-in checker (Review → Check Accessibility).</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num doc">3</div>
+        <div class="step-text"><strong>Fix Issues</strong> — Add alt text to images, apply heading styles, set reading order, add table headers, fix color contrast.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num doc">4</div>
+        <div class="step-text"><strong>Re-run Checker</strong> — Confirm 0 errors before saving final version.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num doc">5</div>
+        <div class="step-text"><strong>Export to Accessible PDF</strong> — Save As → PDF with "Document structure tags" enabled. Move to "Complete" folder.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logo Creation -->
+  <div class="wf-card">
+    <div class="wf-header logo">
+      School Logo Creation
+      <span class="badge">5 Schools</span>
+    </div>
+    <div class="wf-body">
+      <div class="step">
+        <div class="step-num logo">1</div>
+        <div class="step-text"><strong>Gather Requirements</strong> — Confirm each school's colors, mascot/icon, name spelling, and any existing brand assets.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num logo">2</div>
+        <div class="step-text"><strong>Sketch 2–3 Concepts</strong> — Create rough drafts for each school. Work 1 school per session to keep focus.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num logo">3</div>
+        <div class="step-text"><strong>Review &amp; Refine</strong> — Choose best concept, refine in design tool (Illustrator, Canva, Inkscape).</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="decision">Stakeholder approval received?</div>
+      <div class="arrow">↓ Yes</div>
+      <div class="step">
+        <div class="step-num logo">4</div>
+        <div class="step-text"><strong>Export Final Files</strong> — SVG (web), PNG transparent (docs), PDF (print). Upload to shared asset folder.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num logo">5</div>
+        <div class="step-text"><strong>Apply to WP Site</strong> — Upload to the corresponding WordPress Multisite and set as site logo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VPAT -->
+  <div class="wf-card">
+    <div class="wf-header vpat">
+      VPAT Updates
+      <span class="badge">Ongoing</span>
+    </div>
+    <div class="wf-body">
+      <div class="step">
+        <div class="step-num vpat">1</div>
+        <div class="step-text"><strong>Collect This Week's Fixes</strong> — Pull from your daily task log: pages fixed, docs remediated, criteria addressed.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num vpat">2</div>
+        <div class="step-text"><strong>Map to WCAG Criteria</strong> — Note which success criteria (1.1.1, 1.3.1, etc.) each fix addresses.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num vpat">3</div>
+        <div class="step-text"><strong>Update Conformance Column</strong> — Change status from "Does Not Support" or "Partially Supports" as fixes are confirmed.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num vpat">4</div>
+        <div class="step-text"><strong>Add Remarks</strong> — Briefly note what was changed and any remaining known issues.</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="step-num vpat">5</div>
+        <div class="step-text"><strong>Save Versioned Copy</strong> — Keep dated versions (e.g., VPAT_2026-02-28.docx) so you can track progress over time.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PRIORITY MATRIX -->
+<div class="section-title">Task Priority Guide</div>
+<div class="priorities">
+  <div class="priority-grid">
+    <div class="priority-item p1">
+      <h4>P1 — Do First (Blockers)</h4>
+      <p>Build master WP template site before any duplication. Gather school logo requirements before designing. Critical accessibility fixes on any live content.</p>
+    </div>
+    <div class="priority-item p2">
+      <h4>P2 — High Priority (Core Work)</h4>
+      <p>WordPress site duplication &amp; customization. Web accessibility auditing &amp; fixing on completed pages. VPAT updates reflecting confirmed fixes.</p>
+    </div>
+    <div class="priority-item p3">
+      <h4>P3 — Regular Cadence (Ongoing)</h4>
+      <p>PDF → Word conversion in daily batches. Document accessibility remediation. Logo drafting and refinement.</p>
+    </div>
+    <div class="priority-item p4">
+      <h4>P4 — Flex Time (Fill Gaps)</h4>
+      <p>Logo revisions pending stakeholder feedback. VPAT remarks and wording cleanup. File organization and naming conventions.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="section-title">Productivity Tips</div>
+<div class="tips">
+  <ul>
+    <li><strong>Batch similar tasks:</strong> Convert multiple PDFs in one sitting and fix multiple docs in one sitting — context switching costs time.</li>
+    <li><strong>Build the first WP site to completion first,</strong> then duplicate — fixes and customizations discovered early benefit all sites.</li>
+    <li><strong>Keep a running daily log</strong> (even a simple text file) of what you fixed — this makes Friday's VPAT update a 30-minute task, not a 2-hour one.</li>
+    <li><strong>Logo work is creative</strong> — schedule it in the morning when focus is highest, or immediately after a break, not at day's end.</li>
+    <li><strong>Use a folder system:</strong> PDFs / Ready for Conversion / Converting / Ready for A11y / Complete. Move files through stages visually.</li>
+    <li><strong>Accessibility tools to keep open:</strong> WAVE browser extension for web, Word's built-in Accessibility Checker for documents — run them routinely, not just at the end.</li>
+    <li><strong>Friday afternoon prep:</strong> 15 minutes setting Monday's first task means you start the week without decision fatigue.</li>
+  </ul>
+</div>
+
+<p style="text-align:center; margin-top:30px; font-size:0.75rem; color:#9ca3af;">
+  Adjust time blocks weekly based on project phase &nbsp;·&nbsp; Logos phase out once all 5 are approved &nbsp;·&nbsp; WP time increases as more sites are built
+</p>
+
+</body>
+</html>
